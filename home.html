@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="tl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Home</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="card">
+    <h2 id="welcomeText"></h2>
+    <p>Welcome sa iyong account!</p>
+    <button id="logoutBtn">Logout</button>
+  </div>
+
+  <script>
+    const user = localStorage.getItem('loggedUser');
+
+    if (!user) {
+      // kung walang naka login, balik sa login page
+      window.location.href = 'index.html';
+    } else {
+      // may palatandaan na naka login
+      document.getElementById('welcomeText').textContent = `✅ Hello, ${user}! Logged in successfully.`;
+    }
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      localStorage.removeItem('loggedUser');
+      window.location.href = 'index.html';
+    });
+  </script>
+</body>
+</html>

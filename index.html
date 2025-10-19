@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="tl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Login</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="card" id="loginCard">
+    <h2>Subukan natin!!</h2>
+
+    <div id="registeredNotice" style="display:none; margin-bottom:10px; color:green;"></div>
+
+    <form id="loginForm">
+      <input name="username" placeholder="Username" required />
+      <input type="password" name="password" placeholder="Password" required />
+      <button type="submit">Login</button>
+    </form>
+    <p>Addda account mon? <a href="register.html">Register</a></p>
+    <div id="msg"></div>
+  </div>
+
+  <script>
+    const msg = document.getElementById('msg');
+    const regNotice = document.getElementById('registeredNotice');
+
+    // If user just registered
+    const justReg = localStorage.getItem('justRegistered');
+    if (justReg) {
+      regNotice.textContent = `Account "${justReg}" created — you can now login.`;
+      regNotice.style.display = 'block';
+      localStorage.removeItem('justRegistered');
+    }
+
+    // If already logged in, diretso sa home
+    const loggedUser = localStorage.getItem('loggedUser');
+    if (loggedUser) {
+      window.location.href = 'home.html';
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const data = {
+        username: e.target.username.value.trim(),
+        password: e.target.password.value
+      };
+
+      try {
+        const res = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        const j = await res.json();
+
+        msg.textContent = j.message;
+        msg.style.color = j.ok ? 'green' : 'red';
+
+        if (j.ok) {
+          localStorage.setItem('loggedUser', data.username);
+          window.location.href = 'home.html'; // redirect to home
+        }
+      } catch (err) {
+        msg.textContent = 'Network error';
+        msg.style.color = 'red';
+      }
+    });
+  </script>
+</body>
+</html>
